@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة المدرسة</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="المدرسة" />
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Capacitor (يُفعَّل تلقائياً عند تشغيل التطبيق كـ APK) -->
+  <script>
+    // منع zoom في التطبيق
+    document.addEventListener('gesturestart', function(e) { e.preventDefault(); });
+    document.addEventListener('gesturechange', function(e) { e.preventDefault(); });
+    document.addEventListener('gestureend', function(e) { e.preventDefault(); });
+  </script>
+</head>
+<body>
+
+<!-- ===== شاشة التحميل ===== -->
+<div id="loadingScreen" class="loading-screen">
+  <div class="loading-content">
+    <div class="loading-logo-wrap">🏫</div>
+    <h2>نظام إدارة المدرسة</h2>
+    <p id="loadingMsg">جاري التحميل...</p>
+    <div class="loading-dots">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== معالج الإعداد الأول ===== -->
+<div id="setupScreen" class="setup-screen hidden">
+  <div class="setup-card">
+    <div class="setup-progress-bar">
+      <div class="setup-progress-fill" id="setupProgressFill" style="width:0%"></div>
+    </div>
+    <div class="setup-header">
+      <span class="setup-step-badge" id="setupStepBadge">الخطوة 1 من 4</span>
+      <div class="setup-step-dots">
+        <div class="setup-dot active" id="swDot1"></div>
+        <div class="setup-dot" id="swDot2"></div>
+        <div class="setup-dot" id="swDot3"></div>
+        <div class="setup-dot" id="swDot4"></div>
+      </div>
+    </div>
+    <div class="setup-body" id="setupBody"></div>
+    <div class="setup-nav"  id="setupNav"></div>
+  </div>
+</div>
+
+<!-- ===== شاشة تسجيل الدخول ===== -->
+<div id="loginScreen" class="screen hidden">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo-wrap" id="loginLogo">🏫</div>
+        <h1 id="loginSchoolName">نظام إدارة المدرسة</h1>
+        <p>وزارة التربية العراقية</p>
+      </div>
+      <!-- الحسابات المحفوظة -->
+      <div id="savedAccountsSection" class="saved-accounts-section hidden">
+        <div class="saved-accounts-header">
+          <span class="saved-accounts-title">🔐 الحسابات المحفوظة</span>
+          <button type="button" class="btn-ghost btn-xs" onclick="toggleLoginForm()">+ حساب آخر</button>
+        </div>
+        <div id="savedAccountsList" class="saved-accounts-list"></div>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" placeholder="example@school.iq" required />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" placeholder="••••••••" required />
+            <button type="button" class="eye-btn" onclick="togglePassword('loginPassword',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div id="loginError" class="error-msg hidden"></div>
+        <button type="submit" class="btn-primary btn-full" id="loginBtn">
+          <span>تسجيل الدخول</span>
+        </button>
+      </form>
+
+      <!-- حسابات تجريبية -->
+      <div class="demo-accounts">
+        <div class="demo-title">⚡ حسابات تجريبية - اضغط للدخول السريع</div>
+        <div class="demo-grid">
+          <button class="demo-btn admin"   onclick="quickLogin('admin@school.iq','admin123')">
+            <span class="demo-role">👨‍💼 مدير</span>
+            <span class="demo-email">admin@school.iq</span>
+            <span class="demo-pass">admin123</span>
+          </button>
+          <button class="demo-btn supervisor" onclick="quickLogin('supervisor@school.iq','super123')">
+            <span class="demo-role">👁 ناظر</span>
+            <span class="demo-email">supervisor@school.iq</span>
+            <span class="demo-pass">super123</span>
+          </button>
+          <button class="demo-btn teacher" onclick="quickLogin('teacher@school.iq','teacher123')">
+            <span class="demo-role">👨‍🏫 مدرس</span>
+            <span class="demo-email">teacher@school.iq</span>
+            <span class="demo-pass">teacher123</span>
+          </button>
+          <button class="demo-btn parent"  onclick="quickLogin('parent@school.iq','parent123')">
+            <span class="demo-role">👨‍👩‍👦 ولي أمر</span>
+            <span class="demo-email">parent@school.iq</span>
+            <span class="demo-pass">parent123</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="login-footer">
+        <span id="offlineIndicator" class="offline-badge hidden">⚠ وضع بدون إنترنت</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== التطبيق الرئيسي ===== -->
+<div id="appScreen" class="screen hidden">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-right">
+      <button class="menu-btn" id="menuToggle" onclick="toggleSidebar()">☰</button>
+      <div class="header-brand">
+        <div class="header-brand-icon">🏫</div>
+        <div class="header-title">
+          <span class="school-name" id="headerSchoolName">المدرسة</span>
+          <span class="page-name"  id="headerPageTitle">الرئيسية</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-left header-actions">
+      <button id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" title="وضع ليلي / نهاري">🌙</button>
+      <div class="notif-btn" onclick="openNotifications()">
+        🔔 <span id="notifBadge" class="notif-badge hidden">0</span>
+      </div>
+      <div class="header-user">
+        <div class="avatar sm" id="headerAvatar">م</div>
+        <span class="header-user-name" id="headerUserName">المستخدم</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">🏫</div>
+        <div>
+          <div class="sidebar-brand-name" id="sidebarSchoolName">المدرسة</div>
+          <div class="sidebar-brand-year"  id="sidebarYear"></div>
+        </div>
+      </div>
+      <div class="sidebar-user-card">
+        <div class="avatar lg" id="sidebarAvatar">م</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebarUserName">اسم المستخدم</div>
+          <div class="sidebar-user-role" id="sidebarUserRole">دور</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+    <div class="sidebar-footer">
+      <div class="school-year-info" id="sidebarYear"></div>
+      <button class="btn-logout" onclick="logout()">🚪 تسجيل الخروج</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" id="mainContent">
+    <!-- الصفحات تُحقن هنا ديناميكياً -->
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" id="bottomNav"></nav>
+
+  <!-- أزرار التنقل العائمة -->
+  <div class="fab-group" id="fabGroup">
+    <button class="fab-btn fab-top hidden" id="fabTop"
+      onclick="window.scrollTo({top:0,behavior:'smooth'})" title="أعلى الصفحة">↑</button>
+    <button class="fab-btn fab-back hidden" id="fabBack"
+      onclick="App.goBack()" title="رجوع">→</button>
+  </div>
+
+</div>
+
+<!-- ===== Modal عام ===== -->
+<div class="modal-overlay hidden" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-header">
+      <h3 id="modalTitle">عنوان</h3>
+      <button class="modal-close" onclick="closeModalForce()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- ===== Toast إشعارات ===== -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- ===== Confirm Dialog ===== -->
+<div class="modal-overlay hidden" id="confirmOverlay">
+  <div class="modal-box sm">
+    <div class="modal-header">
+      <h3 id="confirmTitle">تأكيد</h3>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMsg"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-danger" id="confirmYes">تأكيد</button>
+      <button class="btn-secondary" onclick="closeConfirm()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- المكتبات الخارجية (async - لا تعطّل التحميل) -->
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+<!-- Firebase (module - في الخلفية) -->
+<script type="module">
+  try {
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, createUserWithEmailAndPassword }
+      = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    const { getDatabase, ref, set, get, update, remove, onValue, push, serverTimestamp }
+      = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+    window._firebaseModules = { initializeApp, getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      signOut, createUserWithEmailAndPassword, getDatabase, ref, set, get, update, remove, onValue, push, serverTimestamp };
+  } catch(e) {
+    console.warn("Firebase CDN load failed:", e.message);
+  }
+</script>
+
+<!-- PWA Service Worker -->
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js")
+        .then(reg => {
+          console.log("[PWA] SW registered:", reg.scope);
+          // تحديث تلقائي عند توفر نسخة جديدة
+          reg.addEventListener("updatefound", () => {
+            const newSW = reg.installing;
+            newSW?.addEventListener("statechange", () => {
+              if (newSW.state === "installed" && navigator.serviceWorker.controller) {
+                if (window.showToast) showToast("يوجد تحديث - أعد تحميل الصفحة", "info");
+              }
+            });
+          });
+        })
+        .catch(err => console.warn("[PWA] SW registration failed:", err));
+    });
+  }
+</script>
+
+<!-- Capacitor Core (يُحمَّل بعد بناء APK) -->
+<script>
+  // كشف بيئة Capacitor
+  window._isCapacitor = window.Capacitor !== undefined;
+  if (window._isCapacitor) {
+    console.log("[App] Running inside Capacitor APK");
+    // إخفاء PWA install prompt لأننا داخل APK
+    window._skipPWAPrompt = true;
+  }
+</script>
+
+<!-- Scripts التطبيق -->
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/teacher.js"></script>
+<script src="js/parent.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

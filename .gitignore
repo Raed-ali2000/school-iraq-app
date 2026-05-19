@@ -1,0 +1,15 @@
+node_modules/
+*.apk
+*.exe
+*.dll
+dist-desktop/
+node-runtime/
+.env
+backend/.env
+backend-cloud/.env
+backend/school.db
+*.db
+.claude/
+android/build/
+android/.gradle/
+android/app/build/

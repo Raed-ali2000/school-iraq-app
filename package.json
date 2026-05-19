@@ -1,0 +1,87 @@
+{
+  "name": "school-management-system",
+  "version": "1.0.0",
+  "description": "نظام إدارة المدارس العراقية",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "prebuild:win": "node scripts/copy-node.js",
+    "prebuild:portable": "node scripts/copy-node.js",
+    "prebuild:dir": "node scripts/copy-node.js",
+    "build:win": "electron-builder --win",
+    "build:portable": "electron-builder --win portable",
+    "build:dir": "electron-builder --win --dir",
+    "build:android": "npx cap sync android && npx cap open android",
+    "sync": "npx cap sync",
+    "copy": "npx cap copy android",
+    "rebuild": "electron-rebuild -f -w better-sqlite3 -p ./backend"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/push-notifications": "^6.0.0",
+    "@capacitor/splash-screen": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "electron": "^28.3.3",
+    "electron-builder": "^25.1.8",
+    "electron-rebuild": "^3.2.9"
+  },
+  "build": {
+    "appId": "iq.school.management",
+    "productName": "نظام إدارة المدارس",
+    "copyright": "المدارس العراقية",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "electron/main.js",
+      "index.html",
+      "js/**/*",
+      "css/**/*",
+      "manifest.json",
+      "sw.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*",
+          "!node_modules/.cache/**",
+          "!*.db",
+          "!*.db-shm",
+          "!*.db-wal"
+        ]
+      },
+      {
+        "from": "node-runtime/node.exe",
+        "to": "node/node.exe"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "electron/icon.ico"
+    },
+    "portable": {
+      "artifactName": "نظام-المدارس-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "نظام إدارة المدارس"
+    },
+    "publish": null
+  }
+}
